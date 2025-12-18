@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>دعم المشاريع الصغيرة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">دعم المشاريع الصغيرة</div>
+  <nav>
+    <a href="#" class="active" onclick="showSection('home')"><i class="fas fa-home"></i> الرئيسية</a>
+    <a href="#" onclick="showSection('projects')"><i class="fas fa-store"></i> المشاريع</a>
+   <a href="#" id="favBtn" style="display:none" onclick="goToFavorites()">
+  <i class="fas fa-heart"></i> المفضلة
+</a>
+    <a href="#" id="profileBtn" style="display:none" onclick="showSection('profilePage')"><i class="fas fa-user"></i> معلوماتي</a>
+    <a href="#" id="dash" style="display:none" onclick="showSection('dashboard')"><i class="fas fa-tachometer-alt"></i> لوحتي</a>
+    <a href="#" id="loginBtn" onclick="openModal('authChoiceModal')"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</a>
+    <a href="#" id="logoutBtn" style="display:none" onclick="logout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+    <div class="nav-icon cart-icon" id="cartBtn" style="display:none" onclick="goToCart()">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cartCountIcon" class="cart-count">0</span>
+    </div>
+<div class="menu-toggle" id="menuToggle" style="display:none" onclick="toggleMenu()">
+  <i class="fas fa-bars"></i>
+</div>
+<div class="user-menu" id="userMenu">
+  <a href="#" onclick="showSection('dashboard');closeUserMenu()">لوحتي</a>
+  <a href="#" onclick="goToFavorites();closeUserMenu()">المفضلة</a>
+  <a href="#" onclick="showSection('profilePage');closeUserMenu()">معلوماتي</a>
+  <a href="#" onclick="logout();closeUserMenu()">تسجيل الخروج</a>
+</div>
+<div class="menu-overlay" id="menuOverlay" onclick="closeUserMenu()"></div>
+  </nav>
+</header>
+
+<!-- Main Container -->
+<div class="container">
+  <!-- Home -->
+  <div id="home">
+    <div class="hero">
+      <h1>ادعم مشروع صغير<br>وغيّر حياة إنسان</h1>
+      <p>كل عملية شراء = دعم حقيقي لصاحب حلم</p>
+      <button class="btn" onclick="openModal('authChoiceModal')">ابدأ الدعم الآن</button>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" style="display:none">
+    <h2 style="text-align:center;color:var(--main);font-size:3rem;margin:3rem 0">مرحباً، <span id="welcomeName"></span></h2>
+    <div class="dash-grid" id="dashCards"></div>
+  </div>
+
+  <!-- Projects -->
+<div id="projects" style="display:none">
+  <h2 style="text-align:center;color:var(--main);font-size:3rem;margin:3rem 0">
+    جميع المشاريع
+  </h2>
+  <div class="search-box">
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="ابحث عن منتج..."
+      oninput="searchProjects()"
+    >
+  </div>
+  <div class="grid" id="projectsGrid"></div>
+</div>
+  <!-- My Projects -->
+  <div id="myProjectsPage" style="display:none">
+    <h2 style="text-align:center;color:var(--main);font-size:3rem;margin:2rem 0">مشاريعي السابقة</h2>
+    <button class="back-btn" onclick="showSection('dashboard')">العودة</button>
+    <div class="grid" id="myProjectsGrid"></div>
+  </div>
+
+  <!-- Profile Page -->
+  <div id="profilePage" style="display:none">
+    <h2 style="text-align:center;color:var(--main);font-size:3rem;margin:3rem 0">معلوماتي</h2>
+    <div class="dash-grid">
+      <div class="dash-card"><h3>الاسم</h3><p id="pName"></p><input type="text" id="editName"></div>
+      <div class="dash-card"><h3>البريد</h3><p id="pEmail"></p><input type="email" id="editEmail"></div>
+      <div class="dash-card"><h3>المدينة</h3><p id="pAddress"></p><input type="text" id="editAddress"></div>
+      <div class="dash-card"><h3>نوع الحساب</h3><p id="pType"></p><select id="editType">
+        <option value="buyer">مشتري</option>
+        <option value="seller">صاحب مشروع</option>
+      </select></div>
+      <div class="dash-card"><h3>طرق التواصل</h3><div id="contactDisplay"></div><button class="btn" style="margin-top:15px" onclick="openModal('contactModal')">تعديل</button></div>
+      <div class="dash-card"><button class="btn" style="width:100%" onclick="saveProfile()">حفظ التغييرات</button></div>
+    </div>
+  </div>
+
+  <!-- Cart -->
+  <div id="cartPage" style="display:none">
+    <h2 style="text-align:center;color:var(--main);font-size:3rem;margin:3rem 0">سلة التسوق</h2>
+    <div id="cartItems"></div>
+  </div>
+
+  <!-- Favorites -->
+  <div id="favoritesPage" style="display:none">
+    <h2 style="text-align:center;color:var(--main);font-size:3rem;margin:3rem 0">المفضلة</h2>
+    <div class="grid" id="favoritesGrid"></div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal" id="authChoiceModal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('authChoiceModal')">X</span>
+    <h2 style="text-align:center;color:var(--main);margin:30px 0">مرحباً بك</h2>
+    <button class="choice-btn" onclick="openModal('loginModal');closeModal('authChoiceModal')"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</button>
+    <button class="choice-btn blue" onclick="openModal('registerModal');closeModal('authChoiceModal')"><i class="fas fa-user-plus"></i> إنشاء حساب جديد</button>
+  </div>
+</div>
+<div class="modal" id="loginModal">
+<div class="modal-content">
+<span class="close" onclick="closeModal('loginModal')">X</span>
+<h2 style="text-align:center;color:var(--main)">تسجيل الدخول</h2>
+<input type="email" id="loginEmail" placeholder="البريد الإلكتروني">
+<input type="password" id="loginPass" placeholder="كلمة المرور">
+<button class="btn" style="width:100%;margin:20px 0" onclick="login()">دخول</button>
+<div style="text-align:center"><span class="forgot-link" onclick="openModal('forgotModal');closeModal('loginModal')">هل نسيت كلمة السر؟</span></div>
+</div>
+</div>
+<div class="modal" id="registerModal">
+<div class="modal-content">
+<span class="close" onclick="closeModal('registerModal')">X</span>
+<h2 style="text-align:center;color:var(--main)">إنشاء حساب جديد</h2>
+<input type="text" id="regName" placeholder="الاسم الكامل">
+<input type="email" id="regEmail" placeholder="البريد الإلكتروني">
+<input type="password" id="regPass" placeholder="كلمة المرور (6 أحرف على الأقل)">
+<input type="text" id="regAddress" placeholder="المدينة (اختياري)">
+<select id="regType">
+<option value="buyer">مشتري - أريد دعم المشاريع</option>
+<option value="seller">صاحب مشروع - أريد بيع منتجاتي</option>
+</select>
+<button class="btn" style="width:100%;margin:20px 0" onclick="register()">إنشاء الحساب</button>
+</div>
+</div>
+
+<div class="modal" id="forgotModal">
+<div class="modal-content">
+<span class="close" onclick="closeModal('forgotModal')">X</span>
+<h2 style="text-align:center;color:var(--main)">نسيت كلمة السر؟</h2>
+<p style="text-align:center;color:#555;margin:20px 0">أدخل بريدك وسيتم إرسال كلمة سر جديدة</p>
+<input type="email" id="forgotEmail" placeholder="البريد الإلكتروني">
+<button class="btn" style="width:100%;margin:20px 0;background:var(--blue)" onclick="resetPassword()">إرسال كلمة سر جديدة</button>
+</div>
+</div>
+
+<div class="modal" id="projectModal">
+<div class="modal-content">
+<span class="close" onclick="closeModal('projectModal')">X</span>
+<h2 style="text-align:center;color:var(--main)" id="projectModalTitle">إضافة مشروع جديد</h2>
+<input type="text" id="projName" placeholder="اسم المشروع">
+<label>السعر</label>
+<input type="number" id="projectPrice" placeholder="أدخل السعر" min="0" step="0.5">
+<textarea rows="5" id="projDesc" placeholder="وصف المشروع بالتفصيل..."></textarea>
+<div style="border:2px dashed #ccc;padding:30px;border-radius:20px;text-align:center;margin:20px 0;cursor:pointer" onclick="document.getElementById('projImages').click()">
+<p style="color:var(--main);font-size:1.3rem;font-weight:bold">اضغط لإضافة صور المنتجات</p>
+<input type="file" id="projImages" multiple accept="image/*" style="display:none" onchange="addImages(this.files)">
+</div>
+<div id="imagesContainer"></div>
+<button class="btn" style="width:100%;margin-top:20px" onclick="saveProject()">حفظ المشروع</button>
+</div>
+</div>
+<div class="modal" id="contactModal">
+<div class="modal-content">
+<span class="close" onclick="closeModal('contactModal')">X</span>
+<h2 style="text-align:center;color:var(--main)">طرق التواصل</h2>
+<div class="contact-field">
+  <span class="contact-label">
+    <i class="fab fa-whatsapp"></i> واتساب
+  </span>
+  <input type="text" id="whatsapp" placeholder="رقم واتساب">
+</div>
+<div class="contact-field">
+  <span class="contact-label">
+    <i class="fab fa-facebook"></i> فيسبوك
+  </span>
+  <input type="text" id="facebook" placeholder="رابط فيسبوك">
+</div>
+<div class="contact-field">
+  <span class="contact-label">
+    <i class="fas fa-phone"></i> الهاتف
+  </span>
+  <input type="text" id="phone" placeholder="رقم الهاتف">
+</div>
+<div class="contact-field">
+  <span class="contact-label">
+    <i class="fas fa-map-marker-alt"></i> العنوان
+  </span>
+  <input type="text" id="location" placeholder="العنوان">
+</div>
+<button class="btn" style="width:100%;margin-top:20px" onclick="saveContact()">حفظ</button>
+</div>
+</div>
+
+<div class="modal confirm-modal" id="confirmDeleteModal">
+<div class="modal-content">
+<span class="close" onclick="closeModal('confirmDeleteModal')">X</span>
+<h3>هل أنت متأكد من حذف المشروع؟</h3>
+<p>هذا الإجراء لا يمكن التراجع عنه</p>
+<div class="confirm-buttons">
+<button class="confirm-btn" onclick="confirmDelete()">نعم، احذف</button>
+<button class="confirm-btn cancel" onclick="closeModal('confirmDeleteModal')">إلغاء</button>
+</div>
+</div>
+</div>
+
+<div class="modal confirm-modal" id="confirmImageDeleteModal">
+<div class="modal-content">
+<span class="close" onclick="closeModal('confirmImageDeleteModal')">X</span>
+<h3>هل أنت متأكد من حذف هذه الصورة؟</h3>
+<p>لا يمكن استرجاعها بعد الحذف</p>
+<div class="confirm-buttons">
+<button class="confirm-btn" onclick="confirmImageDelete()">نعم، احذف</button>
+<button class="confirm-btn cancel" onclick="closeModal('confirmImageDeleteModal')">إلغاء</button>
+</div>
+</div>
+</div>
+<!-- Product Details Page -->
+<div id="productDetailsPage" style="display:none; padding:20px;">
+   <button class="btn" onclick="showSection('projects')">رجوع</button>
+
+
+   <div class="product-details-box">
+  <div class="product-media">
+    <img id="pdMainImage" class="pd-main-img">
+    <div id="pdImagesContainer" class="pd-images-list"></div>
+  </div>
+  <div class="product-info">
+    <h2 id="pdTitle"></h2>
+    <h3 class="pd-price" id="pdPrice"></h3>
+    <p id="pdDescription"></p>
+    <h3>طرق التواصل</h3>
+    <p id="pdContact"></p>
+    <h3>الكمية</h3>
+    <input type="number" id="pdQty" value="1" min="1">
+    <button class="btn" onclick="addProductToCart()">إضافة للسلة</button>
+  </div>
+
+</div>
+
+</div>
+
+<footer>© 2025 دعم المشاريع الصغيرة - كل دعم = أمل جديد</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
